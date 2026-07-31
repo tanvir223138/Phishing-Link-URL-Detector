@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Account Portal - Test Page</title>
+</head>
+<body>
+    <h1>Welcome back</h1>
+    <p>Please review your account activity.</p>
+
+    <!-- Anchor text says "Login" but the href goes to a completely different domain -->
+    <a href="http://example-attacker-site.com/collect">Login to your account</a>
+
+    <!-- Anchor text says "Verify your identity" but points elsewhere -->
+    <a href="http://another-fake-domain.net/verify-form">Verify your identity now</a>
+
+    <!-- Anchor text says "Secure Payment" but points elsewhere -->
+    <a href="http://not-the-real-bank.org/pay">Secure Payment Portal</a>
+
+    <!-- A normal, non-mismatched link for contrast -->
+    <a href="/about">About us</a>
+</body>
+</html>

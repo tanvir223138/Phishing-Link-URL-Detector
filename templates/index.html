@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🛡 Phishing URL Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <button id="themeToggle" class="theme-toggle" title="Toggle dark mode"><i class="fas fa-moon"></i></button>
+    <div id="toastContainer"></div>
+    <div class="container">
+        <!-- HEADER -->
+        <header class="fade-up">
+            <div class="logo-wrapper">
+                <i class="fas fa-shield-halved logo-icon"></i>
+                <h1>Phishing URL Detector</h1>
+            </div>
+            <p class="subtitle">Real-Time URL Risk Assessment</p>
+        </header>
+
+        <!-- INPUT -->
+        <section class="input-section card fade-up">
+            <div class="input-group">
+                <input type="url" id="urlInput" placeholder="https://example.com" />
+                <button id="analyzeBtn" class="btn btn-primary btn-animated"><i class="fas fa-bolt"></i> Quick Scan</button>
+                <button id="deepScanBtn" class="btn btn-deep btn-animated"><i class="fas fa-microscope"></i> Deep Scan</button>
+            </div>
+            <div id="urlFeedback" class="feedback"></div>
+
+            <!-- New Feature Buttons Row -->
+            <div class="feature-buttons" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; border-top: 2px solid #f0e6de; padding-top: 18px;">
+                <button id="visualCompareBtn" class="btn btn-visual btn-animated"><i class="fas fa-image"></i> Visual Compare</button>
+                <button id="resourceGraphBtn" class="btn btn-resource btn-animated"><i class="fas fa-sitemap"></i> Resource Graph</button>
+                <button id="anchorMismatchBtn" class="btn btn-anchor btn-animated"><i class="fas fa-link"></i> Anchor Mismatch</button>
+                <button id="fullAuditBtn" class="btn btn-audit btn-animated"><i class="fas fa-clipboard-check"></i> Full Audit</button>
+                <button id="compareUrlsBtn" class="btn btn-compare btn-animated"><i class="fas fa-scale-balanced"></i> Compare URLs</button>
+            </div>
+        </section>
+
+        <!-- FEATURE RESULT SECTION  -->
+        <section id="featureResult" class="feature-result card fade-up hidden">
+            <div class="feature-header">
+                <h2 id="featureTitle"><i class="fas fa-cog"></i> Feature Result</h2>
+                <button id="closeFeatureBtn" class="btn btn-close-feature"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="featureContent" class="feature-content"></div>
+        </section>
+
+        <!-- RESULT CARD (Main Scan Result) -->
+        <section id="resultCard" class="result-card card fade-up hidden">
+            <!-- Header: Risk + Score + URL -->
+            <div class="result-header">
+                <div class="risk-score">
+                    <span id="riskBadge" class="badge">—</span>
+                    <div class="gauge-wrapper">
+                        <svg viewBox="0 0 96 96">
+                            <circle class="gauge-bg" cx="48" cy="48" r="40"></circle>
+                            <circle id="gaugeFill" class="gauge-fill" cx="48" cy="48" r="40" stroke="#94a3b8" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                        </svg>
+                        <span id="scoreDisplay" class="gauge-text">—</span>
+                    </div>
+                </div>
+                <div class="url-display" id="scannedUrl"><i class="fas fa-link"></i> <span></span></div>
+            </div>
+
+            <!-- Domain & IP -->
+            <div class="result-details">
+                <div class="detail-item">
+                    <i class="fas fa-globe detail-icon"></i>
+                    <span class="label">Domain</span>
+                    <span id="domainInfo" class="value">—</span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-location-dot detail-icon"></i>
+                    <span class="label">IP Address</span>
+                    <span id="ipInfo" class="value">—</span>
+                </div>
+            </div>
+
+            <!-- Security Grid -->
+            <div class="security-grid">
+                <div class="sec-item">
+                    <i class="fas fa-lock sec-icon"></i>
+                    <span class="sec-label">SSL Certificate</span>
+                    <span id="sslStatus" class="sec-value">—</span>
+                    <span id="sslDetails" class="sec-detail"></span>
+                </div>
+                <div class="sec-item">
+                    <i class="fas fa-calendar-day sec-icon"></i>
+                    <span class="sec-label">Domain Age</span>
+                    <span id="domainAge" class="sec-value">—</span>
+                    <span id="domainRegistrar" class="sec-detail"></span>
+                </div>
+                <div class="sec-item">
+                    <i class="fas fa-arrow-right-arrow-left sec-icon"></i>
+                    <span class="sec-label">Redirect Chain</span>
+                    <span id="redirectCount" class="sec-value">0</span>
+                    <span id="redirectFinal" class="sec-detail"></span>
+                </div>
+                <div class="sec-item">
+                    <i class="fas fa-pen-to-square sec-icon"></i>
+                    <span class="sec-label">Form Analysis</span>
+                    <span id="formStatus" class="sec-value">—</span>
+                </div>
+                <div class="sec-item">
+                    <i class="fas fa-copyright sec-icon"></i>
+                    <span class="sec-label">Typosquat Check</span>
+                    <span id="typosquatStatus" class="sec-value">—</span>
+                    <span id="typosquatDetail" class="sec-detail"></span>
+                </div>
+                <div class="sec-item">
+                    <i class="fas fa-certificate sec-icon"></i>
+                    <span class="sec-label">Certificate First Seen</span>
+                    <span id="certAgeStatus" class="sec-value">—</span>
+                </div>
+                <!-- Deep only -->
+                <div class="sec-item deep-only">
+                    <i class="fas fa-server sec-icon"></i>
+                    <span class="sec-label">DNS Records (MX/TXT)</span>
+                    <span id="dnsStatus" class="sec-value">—</span>
+                    <span id="dnsDetail" class="sec-detail"></span>
+                </div>
+                <div class="sec-item deep-only">
+                    <i class="fas fa-shield sec-icon"></i>
+                    <span class="sec-label">Security Headers</span>
+                    <span id="headerStatus" class="sec-value">—</span>
+                    <span id="headerDetail" class="sec-detail"></span>
+                </div>
+                <div class="sec-item deep-only">
+                    <i class="fas fa-heading sec-icon"></i>
+                    <span class="sec-label">Page Title</span>
+                    <span id="pageTitle" class="sec-value">—</span>
+                </div>
+                <div class="sec-item deep-only">
+                    <i class="fas fa-align-left sec-icon"></i>
+                    <span class="sec-label">Meta Description</span>
+                    <span id="pageDesc" class="sec-detail">—</span>
+                </div>
+            </div>
+
+            <!-- Indicators -->
+            <div class="reasons">
+                <h3><i class="fas fa-list-ul"></i> Detected Indicators</h3>
+                <ul id="reasonsList"></ul>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-bar">
+                <button id="aiBtn" class="btn btn-ai btn-animated"><i class="fas fa-robot"></i> AI Analysis</button>
+                <button id="copyBtn" class="btn btn-copy btn-animated"><i class="fas fa-copy"></i> Copy Report</button>
+                <button id="pdfBtn" class="btn btn-pdf btn-animated"><i class="fas fa-file-pdf"></i> Download PDF</button>
+                <button id="jsonBtn" class="btn btn-json btn-animated"><i class="fas fa-file-code"></i> Export JSON</button>
+                <button id="mdBtn" class="btn btn-md btn-animated"><i class="fas fa-code"></i> Copy Markdown</button>
+            </div>
+
+            <!-- AI Report -->
+            <div id="aiReport" class="ai-report hidden">
+                <h3><i class="fas fa-brain"></i> AI Security Analysis</h3>
+                <div id="aiContent"></div>
+            </div>
+        </section>
+
+        <!-- HISTORY -->
+        <section class="history-section card fade-up">
+            <div class="history-header">
+                <h2><i class="fas fa-clock-rotate-left"></i> Recent History</h2>
+                <div style="display:flex; gap:10px;">
+                    <button id="exportCsvBtn" class="btn btn-export btn-animated"><i class="fas fa-file-csv"></i> Export CSV</button>
+                    <button id="clearHistoryBtn" class="btn btn-clear btn-animated"><i class="fas fa-trash-can"></i> Clear All</button>
+                </div>
+            </div>
+            <ul id="historyList"></ul>
+        </section>
+
+        <footer>
+            <p>Powered by <span class="highlight">Python</span></span> &nbsp;·&nbsp; Cybersecurity Project 2026</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
